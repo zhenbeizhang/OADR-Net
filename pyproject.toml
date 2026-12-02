@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "OADR-Net"
+version = "1.0.0"
+description = "Training and benchmark evaluation for OADR-Net"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "torch==2.7.1",
+    "torchvision==0.22.1",
+    "segmentation-models-pytorch==0.5.0",
+    "numpy==2.4.6",
+    "scipy==1.15.3",
+    "rasterio==1.4.3",
+    "opencv-python==4.11.0.86",
+]
+
+[project.scripts]
+oadrnet = "oadrnet.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+oadrnet = ["configs/*.json"]

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this release and its accompanying manuscript."
+title: "OADR-Net: Decoupled tree abundance and owner-aware crown-reference localization in 0.5 m satellite imagery"
+type: software
+version: 1.0.0
+authors:
+  - given-names: Zhenbei
+    family-names: Zhang
+  - given-names: Shuo
+    family-names: Wang
+  - given-names: Qingwei
+    family-names: Zhuang
+  - given-names: Haobin
+    family-names: Zhang
+  - given-names: Kailong
+    family-names: Cui
+  - given-names: Bo
+    family-names: Liu
+  - given-names: Deren
+    family-names: Li
+  - given-names: Zhenfeng
+    family-names: Shao

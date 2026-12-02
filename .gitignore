@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+benchmark/
+grouped_splits/
+runs/
+validation/
+test/
+*.pt
+*.pth
+*.tif
+*.tiff
+*.log

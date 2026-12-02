@@ -1,0 +1,218 @@
+{
+  "benchmark": {
+    "window_count": 720,
+    "dataset_freeze_id": "data_v4-db2b296032483702",
+    "split_sha256": "da4f56bf0cb294c68b2a0ba43fe988c15740d6559950c36b13c54307d81e71e1",
+    "outer_folds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "inner_folds": [
+      1,
+      2,
+      3
+    ],
+    "seeds": [
+      20260721,
+      20260722,
+      20260723
+    ]
+  },
+  "model_id": "oadrnet",
+  "input": {
+    "input_size_px": 384,
+    "owned_core_size_px": 256,
+    "halo_px_per_side": 64,
+    "bands_zero_based": [
+      2,
+      1,
+      0,
+      3
+    ],
+    "band_names": [
+      "Red",
+      "Green",
+      "Blue",
+      "NIR"
+    ],
+    "add_valid_channel": true,
+    "use_ndvi": false,
+    "normalization": "matched train-manifest valid-pixel mean and standard deviation"
+  },
+  "density_path": {
+    "architecture": "ResNet-50 U-Net",
+    "output_size_px": 64,
+    "activation": "softplus",
+    "mode_during_point_training": "eval",
+    "requires_grad": false,
+    "raw_count_rule": "sum over valid owned-core density support divided by 100",
+    "maximum_validation_count_difference": 0.01
+  },
+  "point_path": {
+    "output_size_px": 128,
+    "width": 128,
+    "normalization": "GroupNorm",
+    "visual_refinement_blocks": 2,
+    "center_bias_initialization": -2.1972246,
+    "offset_activation": "0.5 * tanh",
+    "observability_activation": "sigmoid"
+  },
+  "decoder": {
+    "candidate_source": "3x3 local maxima inside valid owned core",
+    "threshold_base": 0.4,
+    "threshold_observability_coefficient": 0.0,
+    "threshold_crowding_coefficient": 0.25,
+    "threshold_clip": [
+      0.1,
+      0.6
+    ],
+    "radius_base_m": 2.5,
+    "radius_observability_coefficient": 1.0,
+    "radius_crowding_coefficient": 1.5,
+    "radius_clip_m": [
+      1.0,
+      3.5
+    ],
+    "count_top_k": false,
+    "minimum_candidate_score": 0.05
+  },
+  "density_bins": [
+    {
+      "id": "empty",
+      "minimum_inclusive": 0,
+      "maximum_inclusive": 0
+    },
+    {
+      "id": "sparse",
+      "minimum_inclusive": 1,
+      "maximum_inclusive": 5
+    },
+    {
+      "id": "moderate",
+      "minimum_inclusive": 6,
+      "maximum_inclusive": 15
+    },
+    {
+      "id": "dense",
+      "minimum_inclusive": 16,
+      "maximum_inclusive": 40
+    },
+    {
+      "id": "very_dense",
+      "minimum_inclusive": 41,
+      "maximum_inclusive": null
+    }
+  ],
+  "optimization": {
+    "point_learning_rate": 0.0001,
+    "weight_decay": 0.0001,
+    "gradient_clip_norm": 10.0,
+    "batch_size": 8,
+    "num_workers": 0,
+    "scheduler_minimum_learning_rate_fraction": 0.05,
+    "optimizer": "AdamW",
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "augmentation_parameters": {
+      "rot90_choices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "horizontal_flip_probability": 0.5,
+      "vertical_flip_probability": 0.5
+    }
+  },
+  "point_selection": {
+    "seed_base": 2026072400,
+    "maximum_epochs": 120,
+    "validation_interval_epochs": 5,
+    "minimum_eligible_epoch": 30,
+    "early_stopping_patience_evaluations": 8,
+    "minimum_f1_improvement": 1e-06,
+    "minimum_micro_precision": 0.55,
+    "minimum_micro_recall": 0.55
+  },
+  "matched_control": {
+    "fixed_threshold": 0.5,
+    "fixed_nms_radius_m": 2.5
+  },
+  "density_training": {
+    "selection_seed": 20260713,
+    "bands_zero_based": [
+      2,
+      1,
+      0,
+      3
+    ],
+    "add_valid_channel": true,
+    "augmentation_parameters": {
+      "rot90_choices": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "horizontal_flip_probability": 0.5,
+      "vertical_flip_probability": 0.5
+    },
+    "num_workers": 0,
+    "optimizer": {
+      "name": "AdamW",
+      "weight_decay": 0.0001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "gradient_clip_norm": 10.0
+    },
+    "selection": {
+      "max_epochs": 200,
+      "minimum_eligible_epoch": 30,
+      "validation_interval_epochs": 5,
+      "early_stopping_patience_evaluations": 6,
+      "minimum_relative_improvement": 0.002,
+      "checkpoint_metric": "scene_macro_raw_count_mae",
+      "checkpoint_metric_direction": "minimize",
+      "decoder_policy": "fixed_adapter_defaults_during_checkpoint_selection",
+      "final_epoch_rule": "median_of_three_inner_best_epochs_with_minimum_eligible_epoch",
+      "scheduler": "cosine_annealing",
+      "scheduler_horizon_epochs": 200,
+      "scheduler_min_lr_fraction": 0.05
+    },
+    "methods": {
+      "density_regression": {
+        "architecture": "ImageNet ResNet-50 U-Net, 64x64 density output",
+        "output_size": 64,
+        "target_mode": "points",
+        "batch_size": 4,
+        "learning_rate": 5e-05
+      }
+    }
+  },
+  "objectives": {
+    "density": {
+      "gaussian_sigma_cells": 1.5,
+      "target_scale": 100.0,
+      "objective": "masked MSE"
+    },
+    "localization": {
+      "center_sigma_cells": 1.0,
+      "offset_weight": 1.0,
+      "observability_weight": 0.25,
+      "mass_consistency_weight": 0.1
+    },
+    "matched_center_point": {
+      "center_sigma_cells": 1.0,
+      "offset_weight": 1.0
+    }
+  }
+}
