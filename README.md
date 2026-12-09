@@ -6,7 +6,7 @@ The release contains the ResNet-50 U-Net density regressor, the OADR-Net point h
 
 ## Installation
 
-The distribution is named **OADR-Net**. Use `import oadrnet` in Python and `oadrnet` on the command line.
+The distribution is named **OADR-Net**. Use `import oadrnet` in Python and `oadrnet` on the command line. In benchmark commands, `--method oadrnet` is an alias for `--method fpn`. Both names use the existing `fpn` run directory and checkpoint receipts.
 
 Use Python 3.12 and a virtual environment. The reference training used PyTorch 2.7.1, torchvision 0.22.1, CUDA 12.8, and segmentation-models-pytorch 0.5.0. Install a CUDA build of PyTorch and torchvision for your system before installing this project. The CPU test does not need a GPU or network access after dependencies are installed.
 

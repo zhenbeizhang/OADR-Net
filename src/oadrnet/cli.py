@@ -9,6 +9,11 @@ from .training import training
 from .workflow import METHODS
 
 
+def _method_name(value):
+    """Accept the documented alias without changing existing run directories."""
+    return "fpn" if value == "oadrnet" else value
+
+
 def main(argv=None):
     cfg, lock = load_model_config()
     b = cfg["benchmark"]
@@ -17,7 +22,8 @@ def main(argv=None):
     sub.add_parser("protocol", help="Display the frozen reproducibility settings")
     for cmd in ("train", "validate", "test"):
         p = sub.add_parser(cmd)
-        p.add_argument("--method", required=True, choices=METHODS)
+        p.add_argument("--method", required=True, choices=METHODS, type=_method_name,
+                       help="Use 'oadrnet' (alias for 'fpn') for OADR-Net.")
         p.add_argument("--data-root", type=Path, required=True)
         p.add_argument("--split-root", type=Path, required=True)
         p.add_argument("--run-dir", type=Path, required=True)
